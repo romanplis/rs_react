@@ -62,3 +62,11 @@
 - **Decision & justification:** Unresolved (not student's call) — session ended at the student's request for a break.
 - **Concepts explained:** Pre-commit vs pre-push hooks (lint/format vs tests).
 - **TODO:** Fix the smoke test with `MemoryRouter` + `initialEntries` ("on `/` the user lands on the characters list"), then push; justification for `/characters` + redirect still owed; header `NavLink` without `?page=1`.
+
+## 2026-12-21 — First routing test
+
+- **Did:** Replaced the starter smoke test with a routing test: `App` rendered in `MemoryRouter` at `/`, asserts the "Characters" heading is shown (covers the `/` → `/characters` redirect). `Characters` placeholder now renders an `<h1>`.
+- **Options considered:** Querying by text vs by role (`getByRole('heading')`); changing the markup vs changing the assertion. Reading: RTL → Queries → Priority; React Router → `MemoryRouter`.
+- **Decision & justification:** Student made the page title a real `<h1>` and queried it by role, naming the test after the behavior it checks.
+- **Concepts explained:** Why `<Routes>` needs a router in tests; `MemoryRouter` + `initialEntries` vs `BrowserRouter` in `main.tsx`; reading the DOM dump RTL prints on a failed query; exact string vs regex in `name`.
+- **TODO:** Unit testing strategy (what else to cover, how to mock the network) — not discussed yet.

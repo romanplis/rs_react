@@ -1,3 +1,3 @@
 export function Characters() {
-  return <div>This is characters</div>;
+  return <h1>Characters</h1>;
 }
