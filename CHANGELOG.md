@@ -94,3 +94,35 @@
 - **Decision & justification:** Implementation of earlier decisions; student named the component `CharacterDetails` because it serves any character, not just #5.
 - **Concepts explained:** `path="id"` (literal word) vs `path=":id"` (dynamic segment); `useParams()` returns `string | undefined` — URL values are text, and the hook can't know it runs under a route with `:id`; stray `(`/`)` inside JSX is rendered as text; letting `pnpm format:fix` do the formatting.
 - **TODO:** Decide how to handle `id` that is missing / non-numeric / not found once it goes to the API. Next: plan the list fetching (API URL, states, where to fetch, `page`/`search` from URL).
+
+## 2026-12-22 — Plan for loading the list
+
+- **Did:** Explored the Rick & Morty API by hand (`/api/character?page=2&name=rick`; `info.count/pages/next/prev`; `?name=zzzzzz` → 404 `{"error":"There is nothing here"}`). Planned the data flow. No code yet.
+- **Options considered:** Fetch inside the component vs a custom hook vs a separate API module; how to treat 404 vs other HTTP errors. Criteria: testability / mocking, separation of concerns, what the user sees for "nothing found" vs "server failed". Reading: Rick & Morty API docs (Filter characters, Info and pagination); MDN — `fetch` resolves on HTTP errors, check `response.ok`.
+- **Decision & justification:** API module builds the URL, calls `fetch` and checks the status: 404 becomes an empty list ("Nothing found" on screen); 500 and other errors are thrown, caught by a `useAsync` hook, and shown as a message with `role="alert"`. A separate component renders the results. `page` and `search` are read from the URL.
+- **Concepts explained:** `fetch` only rejects on network errors; 404 from a search is a normal "empty" state for the user, not a failure; app param `search` ↔ API param `name`.
+- **TODO:** `useAsync` doesn't exist in the repo yet — to be written; handling `page` that is missing / `abc` / beyond `pages`; loading state; stale responses when page/search change quickly; character TypeScript types.
+
+## 2026-12-22 — API module and `useAsync` design
+
+- **Did:** Wrote `src/api/charactersAPI.ts`: `Character` / `CharactersPageData` types, `fetchCharacters(page, search, signal)` — builds the URL with `URLSearchParams` (`search` → API `name`), 404 → empty result, other non-ok → `throw`, accepts an `AbortSignal`. Renamed `src/API` → `src/api` to match folder casing.
+- **Options considered:** `useAsync` state shape: A) separate `data` / `loading` / `error` fields vs B) discriminated union on `status`. When the hook reloads: deps array passed to the hook vs re-run when the `load` function reference changes (caller memoizes with `useCallback`). Criteria: impossible states, TS narrowing, ease of misuse, `exhaustive-deps`. Reading: TS Handbook → Discriminated unions; React → `useCallback`, Removing Effect Dependencies.
+- **Decision & justification:** B (discriminated union) — "impossible combinations (loading together with error, or data without success) simply can't be written." Reload when `load` changes — "the hook takes a function and re-runs when it changes"; consequence: the caller must wrap `load` in `useCallback([page, search])` or it loops forever.
+- **Concepts explained:** `URLSearchParams` handles encoding; `as` is a promise to the compiler, not a runtime check; a case-only folder rename can break imports on Linux CI; `fetch` rejects with `AbortError` when aborted.
+- **TODO:** How `useAsync` ignores `AbortError` (not shown as an error); how `load` receives the `AbortSignal`; `?page=999` also returns 404 → shown as "Nothing found"?; format `charactersAPI.ts` (CRLF).
+
+## 2026-12-22 — `useAsync` hook
+
+- **Did:** Wrote `src/hooks/useAsync.ts`: generic `useAsync<T>(load)`, `load: (signal) => Promise<T>`; state is a discriminated union (`loading` | `success` with `data` | `error` with `message`); effect re-runs on `[load]`, creates an `AbortController`, aborts in cleanup, and skips `setState` when the signal is aborted. Not wired to a component yet.
+- **Options considered:** Storing `loading` in state (set at the start of the effect) vs deriving it; filtering stale results by `error.name === 'AbortError'` vs by `signal.aborted`. Reading: React → Fetching data with Effects (cleanup); MDN → AbortController.
+- **Decision & justification:** Store the settled result together with the `load` that produced it — "a result alone doesn't say which parameters it was fetched for; `load` is created by `useCallback([page, search])`, so it works as a label." Loading is derived — "if the stored result wasn't produced by the current `load`, there is no result for the current parameters yet, so it's loading." Check `signal.aborted` — "checking the error name only works when there is an error, but a stale request can also succeed."
+- **Concepts explained:** The label is only as reliable as the `useCallback` deps — a missing dep makes a stale result look current; while loading, previous data is not shown (list is replaced by the indicator).
+- **TODO:** Format `useAsync.ts`; wire into `Characters` (read `page`/`search` via `useSearchParams`, `useCallback`); decide how to parse/validate `page`.
+
+## 2026-12-22 — List, search, pagination and detail wired up (self-check against the rubric)
+
+- **Did:** Between check-ins the student added `CharacterResults` (`useCallback` + `useAsync` + `fetchCharacters`; loading / `role="alert"` error / "Nothing found" / list + pagination), `CharacterList` (`NavLink` cards keeping `?page`/`?search`), `Pagination` (Previous/Next `Link`s via `buildListSearch`), `SearchForm` (submit-based, `key={search}`, resets page to 1 via `navigate`), `Loader` (`<output>`), `fetchCharacter` + real `CharacterDetails` (loader, error, Close link keeping the query), and a full `main.css`. Invalid `page` is fixed in the URL with `<Navigate replace>`. Ran a rubric self-check (score estimate).
+- **Options considered:** Not discussed before writing: search on submit vs on typing; pagination as `Link`s vs buttons + `setSearchParams`; `key` to reset the form vs controlled input.
+- **Decision & justification:** Unresolved (not student's call) — these components were written before the choices were talked through; student to explain them. Invalid `page` → fix the URL: Declined by student — chose it but gave no reason yet. Justification still owed.
+- **Concepts explained:** Rubric gaps: About page lacks author info + RS School link; only one unit test, coverage 42% (below thresholds); E2E spec is still the outdated starter; app not deployed; Oxfmt fails on 8 files; work is uncommitted.
+- **TODO:** About page; unit testing strategy + tests (`parsePage`/`buildListSearch`, routing, pagination, detail with mocked network); E2E scope & structure + specs; deploy with SPA fallback; format + commit.
