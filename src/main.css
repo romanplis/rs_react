@@ -1,0 +1,8 @@
+.header {
+  display: flex;
+}
+
+.header nav {
+  display: flex;
+  gap: 16px;
+}
