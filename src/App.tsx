@@ -3,6 +3,7 @@ import { Layout } from './components/Layout';
 import { Characters } from './components/Characters';
 import { About } from './components/About';
 import { PageNotFound } from './components/PageNotFound';
+import { CharacterDetails } from './components/CharacterDetails';
 
 /**
  * Placeholder starting point.
@@ -16,8 +17,10 @@ export function App() {
   return (
     <Routes>
       <Route element={<Layout />}>
-        <Route index element={<Navigate to="characters?page=1" />}></Route>
-        <Route path="characters" element={<Characters />}></Route>
+        <Route index element={<Navigate to="characters?page=1" replace />}></Route>
+        <Route path="characters" element={<Characters />}>
+          <Route path=":id" element={<CharacterDetails />} />
+        </Route>
         <Route path="about" element={<About />}></Route>
         <Route path="*" element={<PageNotFound />}></Route>
       </Route>

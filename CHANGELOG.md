@@ -70,3 +70,27 @@
 - **Decision & justification:** Student made the page title a real `<h1>` and queried it by role, naming the test after the behavior it checks.
 - **Concepts explained:** Why `<Routes>` needs a router in tests; `MemoryRouter` + `initialEntries` vs `BrowserRouter` in `main.tsx`; reading the DOM dump RTL prints on a failed query; exact string vs regex in `name`.
 - **TODO:** Unit testing strategy (what else to cover, how to mock the network) — not discussed yet.
+
+## 2026-12-21 — `replace` on the root redirect
+
+- **Did:** Added `replace` to `<Navigate to="characters?page=1" />` on the index route.
+- **Options considered:** Redirect with push (default) vs `replace`. Criteria: what the Back button does after landing on `/`. Reading: `docs/router.md` → Navigate.
+- **Decision & justification:** `replace` — "replace swaps the plain link for `characters?page=1`."
+- **Concepts explained:** History stack push vs replace: without `replace` the `/` entry stays in history, so Back returns to `/` and gets redirected again (user is stuck); with `replace` the `/` entry is replaced and Back goes to the previous page.
+- **TODO:** Commit and push (previous `git commit` skipped `git add`).
+
+## 2026-12-21 — Detail path segment
+
+- **Did:** Chose the detail URL. No code yet.
+- **Options considered:** `/characters/5`, `/characters/details/5`, `/details/5`; (`?details=5` from the task example is the query-based schema, already rejected). Criteria: readability, nesting under the Characters route so the detail renders in its `Outlet`.
+- **Decision & justification:** `/characters/5` (child route `:id` under `characters`) — "where did `details` even come from?": an extra word in the path isn't needed.
+- **Concepts explained:** `details` in earlier examples came from the task's query-based example (`?details=1`), not a requirement.
+- **TODO:** Add the child route + `<Outlet />` in Characters; header link without `?page=1`.
+
+## 2026-12-21 — Detail route skeleton
+
+- **Did:** Added child route `:id` under `characters` rendering `CharacterDetails` (reads `id` via `useParams`); `<Outlet />` in `Characters` below the heading; header `NavLink` now points to `/characters?page=1`; restored `replace` on the root redirect (it had been lost before the previous commit).
+- **Options considered:** n/a for design — implements the logged decisions (URL schema, detail segment `/characters/5`, `?page=1` at entry points). Reading: `docs/router.md` → URL values (dynamic segments), `useParams`.
+- **Decision & justification:** Implementation of earlier decisions; student named the component `CharacterDetails` because it serves any character, not just #5.
+- **Concepts explained:** `path="id"` (literal word) vs `path=":id"` (dynamic segment); `useParams()` returns `string | undefined` — URL values are text, and the hook can't know it runs under a route with `:id`; stray `(`/`)` inside JSX is rendered as text; letting `pnpm format:fix` do the formatting.
+- **TODO:** Decide how to handle `id` that is missing / non-numeric / not found once it goes to the API. Next: plan the list fetching (API URL, states, where to fetch, `page`/`search` from URL).
