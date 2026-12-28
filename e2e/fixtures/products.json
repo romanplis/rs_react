@@ -1,0 +1,29 @@
+[
+  {
+    "id": 1,
+    "title": "Travel Backpack",
+    "price": 109.95,
+    "description": "Fits a 15 inch laptop.",
+    "category": "men's clothing",
+    "image": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Crect width='160' height='160' fill='%234353ff'/%3E%3C/svg%3E",
+    "rating": { "rate": 3.9, "count": 120 }
+  },
+  {
+    "id": 2,
+    "title": "Slim Fit T-Shirt",
+    "price": 22.3,
+    "description": "Soft cotton.",
+    "category": "men's clothing",
+    "image": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Crect width='160' height='160' fill='%23ff8a43'/%3E%3C/svg%3E",
+    "rating": { "rate": 4.1, "count": 259 }
+  },
+  {
+    "id": 3,
+    "title": "Silver Ring",
+    "price": 9.99,
+    "description": "Classic design.",
+    "category": "jewelery",
+    "image": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Crect width='160' height='160' fill='%2343c59e'/%3E%3C/svg%3E",
+    "rating": { "rate": 3, "count": 400 }
+  }
+]
