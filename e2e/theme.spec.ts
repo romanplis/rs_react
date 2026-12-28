@@ -10,7 +10,7 @@ test.beforeEach(async ({ page }) => {
 
 test('toggles the theme for the whole page and remembers it', async ({ page }) => {
   const html = page.locator('html');
-  const toggle = page.getByRole('button', { name: /dark theme/iu });
+  const toggle = page.getByRole('button', { name: /light theme/iu });
 
   await expect(html).toHaveAttribute('data-theme', 'light');
   await expect(toggle).toHaveAttribute('aria-pressed', 'false');
@@ -29,7 +29,7 @@ test('toggles the theme for the whole page and remembers it', async ({ page }) =
   await page.reload();
   await expect(html).toHaveAttribute('data-theme', 'dark');
 
-  await page.getByRole('button', { name: /dark theme/iu }).click();
+  await page.getByRole('button', { name: /light theme/iu }).click();
   await expect(html).toHaveAttribute('data-theme', 'light');
 });
 

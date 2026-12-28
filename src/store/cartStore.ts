@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import type { CartItem, Product } from '../types';
+import { createJSONStorage, persist } from 'zustand/middleware';
 
 export type CartItems = Record<number, CartItem>;
 
@@ -56,49 +57,62 @@ function updateQuantity(items: CartItems, productId: number, quantity: number): 
   return { ...items, [productId]: { ...item, quantity: rounded } };
 }
 
-export const useCartStore = create<CartState>()((set) => ({
-  items: {},
-  addItem: (product) =>
-    set((state) => {
-      const item = state.items[product.id];
-      const current = item ? item.quantity : 0;
+export const useCartStore = create<CartState>()(
+  persist(
+    (set) => ({
+      items: {},
 
-      return {
-        items: {
-          ...state.items,
-          [product.id]: { product, quantity: current + 1 },
-        },
-      };
+      addItem: (product) =>
+        set((state) => {
+          const item = state.items[product.id];
+          const current = item ? item.quantity : 0;
+
+          return {
+            items: {
+              ...state.items,
+              [product.id]: { product, quantity: current + 1 },
+            },
+          };
+        }),
+
+      removeItem: (productId) => set((state) => ({ items: withoutItem(state.items, productId) })),
+
+      setQuantity: (productId, quantity) =>
+        set((state) => ({
+          items: updateQuantity(state.items, productId, quantity),
+        })),
+
+      increment: (productId) =>
+        set((state) => {
+          const item = state.items[productId];
+          if (!item) return state;
+          return {
+            items: updateQuantity(state.items, productId, item.quantity + 1),
+          };
+        }),
+
+      decrement: (productId) =>
+        set((state) => {
+          const item = state.items[productId];
+          if (!item) return state;
+          return {
+            items: updateQuantity(state.items, productId, item.quantity - 1),
+          };
+        }),
+
+      clear: () => set({ items: {} }),
+
+      syncProducts: (products) =>
+        set((state) => {
+          const items = refreshProducts(state.items, products);
+          return items === state.items ? state : { items };
+        }),
     }),
-  removeItem: (productId) => set((state) => ({ items: withoutItem(state.items, productId) })),
-  setQuantity: (productId, quantity) =>
-    set((state) => ({
-      items: updateQuantity(state.items, productId, quantity),
-    })),
-
-  increment: (productId) =>
-    set((state) => {
-      const item = state.items[productId];
-      if (!item) return state;
-      return {
-        items: updateQuantity(state.items, productId, item.quantity + 1),
-      };
-    }),
-
-  decrement: (productId) =>
-    set((state) => {
-      const item = state.items[productId];
-      if (!item) return state;
-      return {
-        items: updateQuantity(state.items, productId, item.quantity - 1),
-      };
-    }),
-
-  clear: () => set({ items: {} }),
-
-  syncProducts: (products) =>
-    set((state) => {
-      const items = refreshProducts(state.items, products);
-      return items === state.items ? state : { items };
-    }),
-}));
+    {
+      name: CART_STORAGE_KEY,
+      storage: createJSONStorage(() => localStorage),
+      partialize: (state) => ({ items: state.items }),
+      version: 1,
+    },
+  ),
+);

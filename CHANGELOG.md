@@ -252,3 +252,11 @@
 - **Decision & justification:** one shared `formatPrice` for all prices, as suggested in review.
 - **Concepts explained:** none new.
 - **TODO:** cart persistence; theme button label vs `aria-pressed`; install the browser and run E2E; empty catalog message; quantity limit; commit; deployment.
+
+## 2026-12-29 — Cart persistence
+
+- **Did:** the student wrapped the cart store in `persist` (only `items` are saved, `version: 1`) and removed the starter E2E spec. The app does not build yet: the `CART_STORAGE_KEY` constant is used but not defined.
+- **Options considered:** Zustand `persist` middleware vs own code (as for the theme). Criteria: amount of code, restoring before the first render, invalid saved data, testability. Reading: Zustand "Persisting store data".
+- **Decision & justification:** `persist` with `partialize` (seen in the code). Reason not given yet.
+- **Concepts explained:** saving state needs three parts: write, read, check what was read.
+- **TODO:** define the key; reason for `persist`; test that the cart is saved and restored; theme button label vs `aria-pressed`; install the browser and run E2E.
