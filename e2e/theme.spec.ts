@@ -13,14 +13,13 @@ test('toggles the theme for the whole page and remembers it', async ({ page }) =
   const toggle = page.getByRole('button', { name: /light theme/iu });
 
   await expect(html).toHaveAttribute('data-theme', 'light');
-  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
   const lightBackground = await page.evaluate(
     () => getComputedStyle(document.body).backgroundColor,
   );
 
   await toggle.click();
   await expect(html).toHaveAttribute('data-theme', 'dark');
-  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: /dark theme/iu })).toBeVisible();
   // The background animates (CSS transition), so poll until it settles on a new colour.
   await expect
     .poll(() => page.evaluate(() => getComputedStyle(document.body).backgroundColor))
@@ -29,7 +28,7 @@ test('toggles the theme for the whole page and remembers it', async ({ page }) =
   await page.reload();
   await expect(html).toHaveAttribute('data-theme', 'dark');
 
-  await page.getByRole('button', { name: /light theme/iu }).click();
+  await page.getByRole('button', { name: /dark theme/iu }).click();
   await expect(html).toHaveAttribute('data-theme', 'light');
 });
 

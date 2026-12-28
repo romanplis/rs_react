@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import type { CartItem, Product } from '../types';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
+export const CART_STORAGE_KEY = 'mini-shop-cart';
 export type CartItems = Record<number, CartItem>;
 
 export interface CartState {
